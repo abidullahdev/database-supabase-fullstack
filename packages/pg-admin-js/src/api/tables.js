@@ -3,12 +3,10 @@ import * as postgres from '../utils/postgres.js'
 
 var fs = require('fs')
 var path = require('path')
-var getAllTablesSql = fs.readFileSync(path.join(__dirname, '../sql/getAllTables.sql')).toString()
+var getAllSql = fs.readFileSync(path.join(__dirname, '../sql/getAllTables.sql')).toString()
 
 /**
- * Takes an array of columns and an object of string values then converts each string value
- * to its mapped type
- * @param {string} schema The database schema containing the tables
+ * Queries a given schema for all the tables
  * @param {Object} config The database config
  * @param {string} config.host
  * @param {string} config.user
@@ -16,7 +14,7 @@ var getAllTablesSql = fs.readFileSync(path.join(__dirname, '../sql/getAllTables.
  * @param {string} config.database
  * @param {number} config.port
  * @param {Object} options
- * @param {string} options.schema
+ * @param {string} options.schema The database schema containing the tables. Defaults to 'public'
  *
  * @example
  * await getAll()
@@ -29,7 +27,7 @@ export const getAll = async (config = {}, options = {}) => {
   const dbConfig = { ...constants.POSTGRES_CONFIG, ...config }
   const schema = options.schema || constants.DEFAULT_SCHEMA
   const conn = await postgres.connect(dbConfig)
-  const results = await postgres.runQuery(conn, schema, getAllTablesSql)
+  const results = await postgres.runQuery(conn, getAllSql, [schema])
   postgres.disconnect(conn)
   return results.rows
 }
